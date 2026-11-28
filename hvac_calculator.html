@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HVAC Cooling Load Calculator</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef3f8;
+  margin: 0;
+  padding: 25px;
+  color: #263445;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px #0001;
+}
+
+h1 { color: #1769aa; }
+p { color: #64748b; }
+
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  padding: 11px;
+  margin-top: 7px;
+  box-sizing: border-box;
+  border: 1px solid #ccd5df;
+  border-radius: 6px;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 22px;
+  background: #1769aa;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover { background: #105184; }
+
+.result {
+  background: #e8f4ff;
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 9px;
+  display: none;
+}
+
+.result h2 { color: #1769aa; }
+
+.value {
+  font-size: 22px;
+  font-weight: bold;
+  color: #1769aa;
+}
+
+.note {
+  font-size: 12px;
+  margin-top: 20px;
+  line-height: 1.6;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>HVAC Cooling Load Calculator</h1>
+<p>Mechanical Engineering Mini Project</p>
+
+<label>Room Floor Area (m²)</label>
+<input type="number" id="area" value="30" min="1">
+
+<label>Number of Occupants</label>
+<input type="number" id="people" value="4" min="0">
+
+<label>Envelope Load Factor (W/m²)</label>
+<select id="factor">
+  <option value="35">35 - Low exposure</option>
+  <option value="50" selected>50 - Average exposure</option>
+  <option value="65">65 - High solar exposure</option>
+</select>
+
+<label>Lighting Load (Watts)</label>
+<input type="number" id="lighting" value="300" min="0">
+
+<label>Electrical Equipment Load (Watts)</label>
+<input type="number" id="equipment" value="500" min="0">
+
+<label>Fresh Air per Person (m³/hr)</label>
+<input type="number" id="airflow" value="30" min="0">
+
+<label>Outdoor-Indoor Temperature Difference (°C)</label>
+<input type="number" id="deltaT" value="10" min="0">
+
+<label>Design Allowance (%)</label>
+<input type="number" id="allowance" value="10" min="0">
+
+<button onclick="calculateLoad()">Calculate Cooling Load</button>
+
+<div class="result" id="result">
+<h2>Cooling Load Results</h2>
+
+<p>Sensible Heat Load</p>
+<div class="value" id="sensible"></div>
+
+<p>Latent Heat Load</p>
+<div class="value" id="latent"></div>
+
+<p>Total Cooling Load</p>
+<div class="value" id="total"></div>
+
+<p>Cooling Capacity (TR)</p>
+<div class="value" id="tr"></div>
+
+<p>Cooling Capacity (BTU/hr)</p>
+<div class="value" id="btu"></div>
+</div>
+
+<p class="note">
+Educational estimate only. The envelope factor is an
+approximation. A professional HVAC design requires
+detailed heat transfer, solar, infiltration, humidity,
+ventilation and applicable design-standard calculations.
+</p>
+
+</div>
+
+<script>
+
+function calculateLoad() {
+
+  const area = Number(document.getElementById("area").value);
+  const people = Number(document.getElementById("people").value);
+  const factor = Number(document.getElementById("factor").value);
+  const lighting = Number(document.getElementById("lighting").value);
+  const equipment = Number(document.getElementById("equipment").value);
+  const airflow = Number(document.getElementById("airflow").value);
+  const deltaT = Number(document.getElementById("deltaT").value);
+  const allowance = Number(document.getElementById("allowance").value);
+
+  const values = [area, people, factor, lighting,
+                  equipment, airflow, deltaT, allowance];
+
+  if (values.some(v => !Number.isFinite(v) || v < 0) || area === 0) {
+    alert("Please enter valid non-negative values. Area must be greater than zero.");
+    return;
+  }
+
+  // Envelope sensible heat
+  const envelopeLoad = area * factor;
+
+  // Occupant heat loads
+  const peopleSensible = people * 75;
+  const peopleLatent = people * 55;
+
+  // Ventilation sensible heat
+  const ventilationLoad = 0.33 * airflow * people * deltaT;
+
+  // Total sensible heat
+  const sensibleLoad = envelopeLoad +
+                       peopleSensible +
+                       lighting +
+                       equipment +
+                       ventilationLoad;
+
+  // Total latent heat
+  const latentLoad = peopleLatent;
+
+  // Total load with design allowance
+  const baseLoad = sensibleLoad + latentLoad;
+  const totalLoad = baseLoad * (1 + allowance / 100);
+
+  // Convert units
+  const coolingKW = totalLoad / 1000;
+  const coolingTR = totalLoad / 3517;
+  const coolingBTU = totalLoad * 3.412;
+
+  document.getElementById("sensible").innerText =
+    sensibleLoad.toFixed(0) + " W";
+
+  document.getElementById("latent").innerText =
+    latentLoad.toFixed(0) + " W";
+
+  document.getElementById("total").innerText =
+    coolingKW.toFixed(2) + " kW";
+
+  document.getElementById("tr").innerText =
+    coolingTR.toFixed(2) + " TR";
+
+  document.getElementById("btu").innerText =
+    coolingBTU.toFixed(0) + " BTU/hr";
+
+  document.getElementById("result").style.display = "block";
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced HVAC Cooling Load Calculator</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 30px 18px;
+  font-family: Arial, sans-serif;
+  background: #edf3fa;
+  color: #24364b;
+}
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  background: #ffffff;
+  padding: 30px;
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(30, 60, 90, 0.10);
+}
+
+h1 {
+  text-align: center;
+  color: #155eaa;
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+h2 {
+  color: #155eaa;
+  font-size: 19px;
+  margin-top: 30px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e4edf7;
+}
+
+p {
+  color: #718096;
+  line-height: 1.6;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: #354a62;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #d5dfeb;
+  border-radius: 9px;
+  background: #f8fbff;
+  font-size: 15px;
+}
+
+input:focus, select:focus {
+  outline: 2px solid #70aef0;
+  border-color: #2479cc;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 28px;
+  border: none;
+  border-radius: 10px;
+  background: #1769b2;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #104e89;
+}
+
+.results {
+  display: none;
+  margin-top: 30px;
+  padding: 24px;
+  background: #f0f6fd;
+  border-radius: 14px;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+}
+
+.result-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(30, 60, 90, 0.06);
+  font-size: 14px;
+  color: #52657a;
+}
+
+.result-card strong {
+  display: block;
+  margin-top: 12px;
+  font-size: 23px;
+  color: #1769b2;
+}
+
+#totalResult {
+  color: #13845b;
+}
+
+.note {
+  font-size: 13px;
+  color: #65778b;
+  line-height: 1.6;
+  margin-top: 18px;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .container {
+    padding: 18px;
+  }
+
+  h1 {
+    font-size: 23px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Advanced HVAC Cooling Load Calculator</h1>
+<p style="text-align:center">Educational Room Cooling Load Estimator</p>
+
+<h2>1. Room Dimensions</h2>
+<div class="grid">
+  <div><label>Room Length (m)</label><input id="length" type="number" value="5" min="0.1" step="0.1"></div>
+  <div><label>Room Width (m)</label><input id="width" type="number" value="4" min="0.1" step="0.1"></div>
+  <div><label>Room Height (m)</label><input id="height" type="number" value="3" min="0.1" step="0.1"></div>
+</div>
+
+<h2>2. Building Heat Gain</h2>
+<div class="grid">
+  <div><label>Wall Load Factor (W/m²)</label>
+    <select id="wallFactor"><option value="15">15</option><option value="25" selected>25</option><option value="35">35</option></select>
+  </div>
+  <div><label>Roof Load Factor (W/m²)</label>
+    <select id="roofFactor"><option value="10">10</option><option value="20" selected>20</option><option value="30">30</option></select>
+  </div>
+  <div><label>Window Area (m²)</label><input id="windowArea" type="number" value="4" min="0" step="0.1"></div>
+  <div><label>Window Heat Gain (W/m²)</label><input id="windowFactor" type="number" value="150" min="0"></div>
+</div>
+
+<h2>3. Occupants and Internal Loads</h2>
+<div class="grid">
+  <div><label>Number of Occupants</label><input id="people" type="number" value="2" min="0" step="1"></div>
+  <div><label>Lighting Load (W)</label><input id="lighting" type="number" value="200" min="0"></div>
+  <div><label>Equipment Load (W)</label><input id="equipment" type="number" value="300" min="0"></div>
+</div>
+
+<h2>4. Ventilation and Design</h2>
+<div class="grid">
+  <div><label>Fresh Air per Person (L/s)</label><input id="freshAir" type="number" value="10" min="0"></div>
+  <div><label>Temperature Difference (°C)</label><input id="deltaT" type="number" value="10" min="0"></div>
+  <div><label>Design Allowance (%)</label><input id="allowance" type="number" value="10" min="0" max="100"></div>
+</div>
+
+<button onclick="calculateLoad()">Calculate Cooling Load</button>
+
+<div class="results" id="results">
+<h2>Cooling Load Results</h2>
+<div class="result-grid">
+  <div class="result-card">Wall Heat Gain<strong id="wallResult">-</strong></div>
+  <div class="result-card">Roof Heat Gain<strong id="roofResult">-</strong></div>
+  <div class="result-card">Window Heat Gain<strong id="windowResult">-</strong></div>
+  <div class="result-card">People Sensible<strong id="peopleSensible">-</strong></div>
+  <div class="result-card">People Latent<strong id="peopleLatent">-</strong></div>
+  <div class="result-card">Lighting + Equipment<strong id="internalResult">-</strong></div>
+  <div class="result-card">Ventilation Sensible<strong id="ventResult">-</strong></div>
+  <div class="result-card">Total Cooling Load<strong id="totalResult">-</strong></div>
+  <div class="result-card">Cooling Capacity (TR)<strong id="trResult">-</strong></div>
+  <div class="result-card">Cooling Capacity (BTU/hr)<strong id="btuResult">-</strong></div>
+</div>
+<p class="note" id="areaResult"></p>
+<p class="note">Educational estimate only. This simplified model does not replace a professional, room-by-room HVAC load calculation. It omits several detailed factors, including solar orientation, infiltration and ventilation latent heat.</p>
+</div>
+</div>
+
+<script>
+function calculateLoad() {
+  const ids = [
+    "length","width","height","wallFactor","roofFactor",
+    "windowArea","windowFactor","people","lighting",
+    "equipment","freshAir","deltaT","allowance"
+  ];
+
+  const v = {};
+  for (const id of ids) {
+    const field = document.getElementById(id);
+    v[id] = Number(field.value);
+    if (field.value.trim() === "" || !Number.isFinite(v[id]) || v[id] < 0) {
+      alert("Please enter valid non-negative values in every field.");
+      field.focus();
+      return;
+    }
+  }
+
+  if (v.length <= 0 || v.width <= 0 || v.height <= 0 ||
+      !Number.isInteger(v.people) || v.allowance > 100) {
+    alert("Room dimensions must be above zero, occupants must be whole numbers, and allowance cannot exceed 100%.");
+    return;
+  }
+
+  const floorArea = v.length * v.width;
+  const wallArea = 2 * (v.length + v.width) * v.height;
+
+  const wall = wallArea * v.wallFactor;
+  const roof = floorArea * v.roofFactor;
+  const window = v.windowArea * v.windowFactor;
+  const peopleS = v.people * 75;
+  const peopleL = v.people * 55;
+  const internal = v.lighting + v.equipment;
+  const airflow = v.freshAir * v.people;
+  const ventilation = 1.2 * airflow * v.deltaT;
+
+  const sensible = wall + roof + window + peopleS + internal + ventilation;
+  const latent = peopleL;
+  const total = (sensible + latent) * (1 + v.allowance / 100);
+
+  const fmt = n => n.toLocaleString("en-IN", {maximumFractionDigits: 1});
+
+  document.getElementById("wallResult").textContent = fmt(wall) + " W";
+  document.getElementById("roofResult").textContent = fmt(roof) + " W";
+  document.getElementById("windowResult").textContent = fmt(window) + " W";
+  document.getElementById("peopleSensible").textContent = fmt(peopleS) + " W";
+  document.getElementById("peopleLatent").textContent = fmt(peopleL) + " W";
+  document.getElementById("internalResult").textContent = fmt(internal) + " W";
+  document.getElementById("ventResult").textContent = fmt(ventilation) + " W";
+  document.getElementById("totalResult").textContent = fmt(total / 1000) + " kW";
+  document.getElementById("trResult").textContent = fmt(total / 3517) + " TR";
+  document.getElementById("btuResult").textContent = fmt(total * 3.412) + " BTU/hr";
+  document.getElementById("areaResult").textContent =
+    "Floor area: " + fmt(floorArea) + " m² | Wall area: " + fmt(wallArea) + " m²";
+
+  document.getElementById("results").style.display = "block";
+}
+</script>
+</body>
+</html>
