@@ -1,6 +1,11 @@
 
 # HVAC Cooling Load Calculator
 
+## Live Demo
+
+[Launch Advanced HVAC Cooling Load Calculator](https://adith-n2.github.io/HVAC-Cooling-Load-Calculator/index.html)
+
+
 A web-based engineering application developed to estimate room cooling loads using basic HVAC and heat transfer principles.
 
 ## Project Overview
@@ -62,7 +67,7 @@ The project includes two versions:
 ## How to Run
 
 1. Download or clone this repository.
-2. Open hvac_calculator_advanced.html.html in a web browser.
+2. Open index.html in a web browser.
 3. Enter the required room parameters.
 4. Click Calculate Cooling Load.
 5. View the calculated results.
